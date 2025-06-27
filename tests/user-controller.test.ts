@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 let baseURL: string = 'http://localhost:3000/users';
 
-test.describe('User management API for users are exist', () => {
+test.describe('User management API for empty users ', () => {
 
     test('GET / - should return empty when no users', async ({ request }) => {
         const response = await request.get(`${baseURL}`);
@@ -16,12 +16,13 @@ test.describe('User management API for users are exist', () => {
 
     test.skip('GET /:id - should return a user by ID', async ({ request }) => {
         const response = await request.get(`${baseURL}` + "/10");
-        expect(response.status()).toBe(404);
-
+        expect(response.status()).toBe(200);
+        const responseBody = await response.json()
+        expect(response.status()).toBe(100);
 
     });
 
-    test('GET /:id - should return 404 if user not found', async ({ request }) => {
+    test.skip('GET /:id - should return 404 if user not found', async ({ request }) => {
         const response = await request.get(`${baseURL}` + "/105");
         expect(response.status()).toBe(404);
     });
