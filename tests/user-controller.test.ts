@@ -26,7 +26,6 @@ test.describe("User management API for users are exist", () => {
   test("POST / - should add a new user", async ({ request }) => {
     const response = await request.post(baseURL);
     expect(response.status()).toBe(StatusCodes.CREATED);
-
     const responseBody = await response.json();
     expect(responseBody.id).toBeDefined();
   });
@@ -45,10 +44,8 @@ test.describe("User management API for users are exist", () => {
     const createResponse = await request.post(baseURL);
     expect(createResponse.status()).toBe(StatusCodes.CREATED);
     const userId = (await createResponse.json()).id;
-
     const deleteFirst = await request.delete(`${baseURL}/${userId}`);
     expect(deleteFirst.status()).toBe(StatusCodes.OK);
-
     const deleteSecond = await request.delete(`${baseURL}/${userId}`);
     expect(deleteSecond.status()).toBe(StatusCodes.NOT_FOUND);
   });
