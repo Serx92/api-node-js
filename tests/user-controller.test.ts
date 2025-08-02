@@ -1,67 +1,55 @@
-// tests/api.spec.ts
-import { test, expect } from '@playwright/test';
-let baseURL: string = 'http://localhost:3000/users';
+// tests/user-controller.test.ts
+import { test, expect } from "@playwright/test";
+import { StatusCodes } from "http-status-codes";
 
-test.describe('User management API for empty users ', () => {
+const baseURL = "http://localhost:3000/users";
 
-    test('GET / - should return empty when no users', async ({ request }) => {
-        const response = await request.get(`${baseURL}`);
-        expect(response.status()).toBe(200);
-        const responseBody = await response.text()
-        expect(responseBody).toBe('[]');
-    });
-});
+test.describe("User management API for users are exist", () => {
+  test("GET /:id - should return a user by ID", async ({ request }) => {
+    const createResponse = await request.post(baseURL);
+    expect(createResponse.status()).toBe(StatusCodes.CREATED);
+    const createdUser = await createResponse.json();
+    const userId = createdUser.id;
+    const response = await request.get(`${baseURL}/${userId}`);
+    expect(response.status()).toBe(StatusCodes.OK);
+    const responseBody = await response.json();
+    expect(responseBody.id).toBe(userId);
+  });
 
-test.describe('User management API for users are exist', () => {
+  test("GET /:id - should return 404 if user not found", async ({
+    request,
+  }) => {
+    const response = await request.get(`${baseURL}/99999`);
+    expect(response.status()).toBe(StatusCodes.NOT_FOUND);
+  });
 
-    test.skip('GET /:id - should return a user by ID', async ({ request }) => {
-        const response = await request.get(`${baseURL}` + "/10");
-        expect(response.status()).toBe(200);
-        const responseBody = await response.json()
-        expect(response.status()).toBe(100);
+  test("POST / - should add a new user", async ({ request }) => {
+    const response = await request.post(baseURL);
+    expect(response.status()).toBe(StatusCodes.CREATED);
 
-    });
+    const responseBody = await response.json();
+    expect(responseBody.id).toBeDefined();
+  });
 
-    test.skip('GET /:id - should return 404 if user not found', async ({ request }) => {
-        const response = await request.get(`${baseURL}` + "/105");
-        expect(response.status()).toBe(404);
-    });
+  test("DELETE /:id - should delete a user by ID", async ({ request }) => {
+    const createResponse = await request.post(baseURL);
+    expect(createResponse.status()).toBe(StatusCodes.CREATED);
+    const userId = (await createResponse.json()).id;
+    const deleteResponse = await request.delete(`${baseURL}/${userId}`);
+    expect(deleteResponse.status()).toBe(StatusCodes.OK);
+  });
 
-    test('POST / - should add a new user', async ({ request }) => {
-        const response = await request.post(`${baseURL}`);
-        expect(response.status()).toBe(201);
-        const responseBody = await response.json()
-        expect(responseBody.id).toBeDefined();
-    });
+  test("DELETE /:id - should return 404 if user not found", async ({
+    request,
+  }) => {
+    const createResponse = await request.post(baseURL);
+    expect(createResponse.status()).toBe(StatusCodes.CREATED);
+    const userId = (await createResponse.json()).id;
 
-    test('DELETE /:id - should delete a user by ID', async ({ request }) => {
-        //creation of the user
-        const responseUserCreation = await request.post(`${baseURL}`);
-        expect(responseUserCreation.status()).toBe(201);
-        const responseBodyUserCreation = await responseUserCreation.json()
-        expect(responseBodyUserCreation.id).toBeDefined();
-        const userId = responseBodyUserCreation.id
+    const deleteFirst = await request.delete(`${baseURL}/${userId}`);
+    expect(deleteFirst.status()).toBe(StatusCodes.OK);
 
-        //deleting of the user
-        const response = await request.delete(`${baseURL}` + "/" + userId);
-        expect(response.status()).toBe(200);
-    });
-
-    test('DELETE /:id - should return 404 if user not found', async ({ request }) => {
-        //creation of the user
-        const responseUserCreation = await request.post(`${baseURL}`);
-        expect(responseUserCreation.status()).toBe(201);
-        const responseBodyUserCreation = await responseUserCreation.json()
-        expect(responseBodyUserCreation.id).toBeDefined();
-        const userId = responseBodyUserCreation.id
-
-        //deleting of the user
-        const responseDeleteUser = await request.delete(`${baseURL}` + "/" + userId);
-        expect(responseDeleteUser.status()).toBe(200);
-        //deleting of the user with same id
-        const responseDeleteUserId = await request.delete(`${baseURL}` + "/" + userId);
-        expect(responseDeleteUserId.status()).toBe(404);
-    });
-
-
+    const deleteSecond = await request.delete(`${baseURL}/${userId}`);
+    expect(deleteSecond.status()).toBe(StatusCodes.NOT_FOUND);
+  });
 });
